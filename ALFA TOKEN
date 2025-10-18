@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALFA TOKEN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 2px solid #f8f9fa;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border-radius: 20px;
+            padding: 25px 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(45deg);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .menu-item {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 15px;
+            padding: 20px 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 90px;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .menu-item.primary { background: linear-gradient(135deg, #00b894, #00a085); color: white; }
+        .menu-item.warning { background: linear-gradient(135deg, #fdcb6e, #e17055); color: white; }
+        .menu-item.danger { background: linear-gradient(135deg, #e84393, #fd79a8); color: white; }
+        .menu-item.success { background: linear-gradient(135deg, #0984e3, #74b9ff); color: white; }
+        .menu-item.info { background: linear-gradient(135deg, #a29bfe, #6c5ce7); color: white; }
+        .menu-item.dark { background: linear-gradient(135deg, #2d3436, #636e72); color: white; }
+
+        .icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .stats {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f2f6;
+        }
+
+        .stat-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #ff9ff3, #f368e0);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+            box-shadow: 0 3px 10px rgba(243, 104, 224, 0.3);
+        }
+
+        .section {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-button {
+            background: #636e72;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .claim-btn {
+            background: #00b894;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .claim-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .claim-btn:disabled {
+            background: #b2bec3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00b894;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+        }
+
+        /* Mining styles */
+        .mining-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .coin {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #fdcb6e, #e17055);
+            border-radius: 50%;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #2d3436;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 4px solid #ffeaa7;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coin::before {
+            content: 'ALFA TOKEN';
+            position: absolute;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        .coin:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .coin:active {
+            transform: scale(0.95);
+        }
+
+        .mining-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .mining-stat {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .boost-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .boost-price {
+            color: #00b894;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Notification -->
+        <div class="notification" id="notification"></div>
+
+        <!-- Header -->
+        <div class="header">
+            <h1>🪙 ALFA TOKEN</h1>
+            <p>Tokenlaringizni yig'ing va mukofotlarni qo'lga kiriting!</p>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="balance-card">
+            <div class="icon">💰</div>
+            <h2>Mening Balansim</h2>
+            <h1 id="balance">0 ALFA</h1>
+            <div class="level-badge" id="levelBadge">🎯 Daraja 1 • 1.0x Bonus</div>
+        </div>
+
+        <!-- Main Menu Grid -->
+        <div class="menu-grid">
+            <button class="menu-item primary" onclick="showSection('earn')">
+                <div class="icon">🎯</div>
+                Token Yig'ish
+            </button>
+            <button class="menu-item warning" onclick="showSection('withdraw')">
+                <div class="icon">💸</div>
+                Chiqim Qilish
+            </button>
+            <button class="menu-item danger" onclick="showSection('lottery')">
+                <div class="icon">🎰</div>
+                Lotareya
+            </button>
+            <button class="menu-item success" onclick="showSection('boost')">
+                <div class="icon">⚡</div>
+                Kuchaytirish
+            </button>
+            <button class="menu-item info" onclick="showSection('mining')">
+                <div class="icon">⛏️</div>
+                TAP Mining
+            </button>
+            <button class="menu-item dark" onclick="showSection('leaderboard')">
+                <div class="icon">🏆</div>
+                Reyting
+            </button>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats">
+            <h3>📊 Mening Statistika</h3>
+            <div class="stat-item">
+                <span>Bugun yig'ilgan:</span>
+                <span><strong id="todayEarned">0 ALFA</strong></span>
+            </div>
+            <div class="stat-item">
+                <span>Jami yig'ilgan:</span>
+                <span><strong id="totalEarned">0 ALFA</strong></span>
+            </div>
+            <div class="stat-item">
+                <span>Taklif do'stlar:</span>
+                <span><strong id="referralCount">0 kishi</strong></span>
+            </div>
+            <div class="stat-item">
+                <span>Ketma-ket kelish:</span>
+                <span><strong id="streakCount">0 kun</strong></span>
+            </div>
+        </div>
+
+        <!-- Earn Section -->
+        <div id="earnSection" class="section">
+            <button class="back-button" onclick="showMain()">⬅️ Orqaga</button>
+            <h3>🎯 Token Yig'ish</h3>
+            
+            <div class="task-item">
+                <div>
+                    <strong>🎁 Kunlik Bonus</strong>
+                    <p id="dailyBonusText">10 ALFA • Tayyor</p>
+                </div>
+                <button class="claim-btn" id="dailyBonusBtn" onclick="claimDailyBonus()">Olish</button>
+            </div>
+
+            <div class="task-item">
+                <div>
+                    <strong>⏰ Soatlik Token</strong>
+                    <p id="hourlyBonusText">5 ALFA • Tayyor</p>
+                </div>
+                <button class="claim-btn" id="hourlyBonusBtn" onclick="claimHourlyBonus()">Olish</button>
+            </div>
+
+            <div class="task-item">
+                <div>
+                    <strong>📢 Kanallarga Obuna</strong>
+                    <p>Har biri: 25-100 ALFA</p>
+                </div>
+                <button class="claim-btn" onclick="subscribeChannels()">Obuna Bo'lish</button>
+            </div>
+
+            <div class="task-item">
+                <div>
+                    <strong>👥 Do'st Taklif</strong>
+                    <p>Har bir do'st: 50 ALFA</p>
+                </div>
+                <button class="claim-btn" onclick="showReferralSection()">Taklif Qilish</button>
+            </div>
+        </div>
+
+        <!-- Mining Section -->
+        <div id="miningSection" class="section">
+            <button class="back-button" onclick="showMain()">⬅️ Orqaga</button>
+            <h3>⛏️ TAP Mining</h3>
+            
+            <div class="mining-container">
+                <div class="coin" onclick="mineToken()" id="miningCoin">
+                    <!-- ALFA TOKEN text will be added via CSS -->
+                </div>
+                <p>Tanga ustiga bosing va ALFA TOKEN yig'ing!</p>
+                
+                <div class="mining-stats">
+                    <div class="mining-stat">
+                        <strong>Oxirgi TAP</strong>
+                        <p id="lastTap">Hali yo'q</p>
+                    </div>
+                    <div class="mining-stat">
+                        <strong>TAPlar Soni</strong>
+                        <p id="tapCount">0</p>
+                    </div>
+                    <div class="mining-stat">
+                        <strong>Mining Darajasi</strong>
+                        <p id="miningLevel">1</p>
+                    </div>
+                    <div class="mining-stat">
+                        <strong>Token/TAP</strong>
+                        <p id="tokensPerTap">1 ALFA</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Withdraw Section -->
+        <div id="withdrawSection" class="section">
+            <button class="back-button" onclick="showMain()">⬅️ Orqaga</button>
+            <h3>💸 Chiqim Qilish</h3>
+            
+            <div class="task-item">
+                <div>
+                    <strong>💳 Bank Karta</strong>
+                    <p>Minimal: 5,000 ALFA</p>
+                    <small>1000 ALFA = $1</small>
+                </div>
+                <button class="claim-btn" onclick="startWithdrawal('card')">Chiqim</button>
+            </div>
+
+            <div class="task-item">
+                <div>
+                    <strong>📱 Telegram Premium</strong>
+                    <p>Narxi: 15,000 ALFA</p>
+                </div>
+                <button class="claim-btn" onclick="startWithdrawal('premium')">Sotib Olish</button>
+            </div>
+
+            <div class="task-item">
+                <div>
+                    <strong>🎮 UC (Pubg/Free Fire)</strong>
+                    <p>5,000 ALFA = 60 UC</p>
+                </div>
+                <button class="claim-btn" onclick="startWithdrawal('uc')">Almashtirish</button>
+            </div>
+        </div>
+
+        <!-- Lottery Section -->
+        <div id="lotterySection" class="section">
+            <button class="back-button" onclick="showMain()">⬅️ Orqaga</button>
+            <h3>🎰 Lotareya</h3>
+            
+            <div style="text-align: center; margin: 20px 0;">
+                <div style="font-size: 48px;">🎁</div>
+                <h4>Katta Yutuq: 10,000 ALFA</h4>
+                <p>Kupon narxi: 100 ALFA</p>
+                
+                <button class="claim-btn" style="background: #e84393; padding: 12px 30px; font-size: 16px; margin: 15px 0;" 
+                        onclick="buyLotteryTicket()">
+                    Kupon Sotib Olish
+                </button>
+                
+                <p><small>🎁 Har kuni 1 ta bepul kupon (faqat tizimga kirganlar uchun)</small></p>
+            </div>
+        </div>
+
+        <!-- Boost Section -->
+        <div id="boostSection" class="section">
+            <button class="back-button" onclick="showMain()">⬅️ Orqaga</button>
+            <h3>⚡ Kuchaytirish</h3>
+            
+            <div class="boost-item">
+                <h4>🎯 Multiplier</h4>
+                <p>Token yig'ish tezligini oshiring</p>
+                <p class="boost-price">500 ALFA = 2x (24 soat)</p>
+                <button class="claim-btn" onclick="buyBoost('multiplier')">Sotib Olish</button>
+            </div>
+
+            <div class="boost-item">
+                <h4>⚡ Tezlik</h4>
+                <p>Mining tezligini oshiring</p>
+                <p class="boost-price">300 ALFA = 2x tezlik (12 soat)</p>
+                <button class="claim-btn" onclick="buyBoost('speed')">Sotib Olish</button>
+            </div>
+
+            <div class="boost-item">
+                <h4>🤖 Avto-Clicker</h4>
+                <p>Avtomatik mining</p>
+                <p class="boost-price">1000 ALFA = 24 soat</p>
+                <button class="claim-btn" onclick="buyBoost('autoclicker')">Sotib Olish</button>
+            </div>
+        </div>
+
+        <!-- Leaderboard Section -->
+        <div id="leaderboardSection" class="section">
+            <button class="back-button" onclick="showMain()">⬅️ Orqaga</button>
+            <h3>🏆 Reyting</h3>
+            
+            <div class="task-item">
+                <div>
+                    <strong>🥇 Birinchi O'rin</strong>
+                    <p>15,000 ALFA</p>
+                </div>
+                <span>👑</span>
+            </div>
+
+            <div class="task-item">
+                <div>
+                    <strong>🥈 Ikkinchi O'rin</strong>
+                    <p>10,000 ALFA</p>
+                </div>
+                <span>💎</span>
+            </div>
+
+            <div class="task-item">
+                <div>
+                    <strong>🥉 Uchinchi O'rin</strong>
+                    <p>5,000 ALFA</p>
+                </div>
+                <span>⭐</span>
+            </div>
+
+            <div class="task-item">
+                <div>
+                    <strong>🎯 Sizning O'rningiz</strong>
+                    <p id="userRank">Top 100 dan tashqari</p>
+                </div>
+                <span>👤</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User data with localStorage
+        let userData = {
+            balance: 0,
+            level: 1,
+            todayEarned: 0,
+            totalEarned: 0,
+            referralCount: 0,
+            streak: 0,
+            lastDailyBonus: 0,
+            lastHourlyBonus: 0,
+            tapCount: 0,
+            lastTapTime: 0,
+            miningLevel: 1,
+            tokensPerTap: 1,
+            boosts: {
+                multiplier: { active: false, endTime: 0 },
+                speed: { active: false, endTime: 0 },
+                autoclicker: { active: false, endTime: 0 }
+            }
+        };
+
+        // Initialize
+        function init() {
+            loadUserData();
+            updateUI();
+            startTimers();
+        }
+
+        // Load user data from localStorage
+        function loadUserData() {
+            const saved = localStorage.getItem('alfaTokenData');
+            if (saved) {
+                userData = { ...userData, ...JSON.parse(saved) };
+                
+                // Reset daily earnings if it's a new day
+                const today = new Date().toDateString();
+                const lastPlayed = localStorage.getItem('lastPlayedDate');
+                if (lastPlayed !== today) {
+                    userData.todayEarned = 0;
+                    localStorage.setItem('lastPlayedDate', today);
+                }
+            }
+        }
+
+        // Save user data to localStorage
+        function saveUserData() {
+            localStorage.setItem('alfaTokenData', JSON.stringify(userData));
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('balance').textContent = userData.balance.toLocaleString() + ' ALFA';
+            document.getElementById('todayEarned').textContent = userData.todayEarned.toLocaleString() + ' ALFA';
+            document.getElementById('totalEarned').textContent = userData.totalEarned.toLocaleString() + ' ALFA';
+            document.getElementById('referralCount').textContent = userData.referralCount + ' kishi';
+            document.getElementById('streakCount').textContent = userData.streak + ' kun';
+            document.getElementById('levelBadge').textContent = `🎯 Daraja ${userData.level} • ${userData.level}x Bonus`;
+            
+            // Mining stats
+            document.getElementById('tapCount').textContent = userData.tapCount;
+            document.getElementById('miningLevel').textContent = userData.miningLevel;
+            document.getElementById('tokensPerTap').textContent = userData.tokensPerTap + ' ALFA';
+            
+            // Update bonus buttons
+            updateBonusButtons();
+        }
+
+        // Update bonus buttons state
+        function updateBonusButtons() {
+            const now = Date.now();
+            const dailyBtn = document.getElementById('dailyBonusBtn');
+            const hourlyBtn = document.getElementById('hourlyBonusBtn');
+            const dailyText = document.getElementById('dailyBonusText');
+            const hourlyText = document.getElementById('hourlyBonusText');
+
+            // Daily bonus
+            if (now - userData.lastDailyBonus < 24 * 60 * 60 * 1000) {
+                const nextBonus = 24 * 60 * 60 * 1000 - (now - userData.lastDailyBonus);
+                dailyBtn.disabled = true;
+                dailyText.textContent = `10 ALFA • Keyingi: ${formatTime(nextBonus)}`;
+            } else {
+                dailyBtn.disabled = false;
+                dailyText.textContent = '10 ALFA • Tayyor';
+            }
+
+            // Hourly bonus
+            if (now - userData.lastHourlyBonus < 60 * 60 * 1000) {
+                const nextBonus = 60 * 60 * 1000 - (now - userData.lastHourlyBonus);
+                hourlyBtn.disabled = true;
+                hourlyText.textContent = `5 ALFA • Keyingi: ${formatTime(nextBonus)}`;
+            } else {
+                hourlyBtn.disabled = false;
+                hourlyText.textContent = '5 ALFA • Tayyor';
+            }
+        }
+
+        // Format time
+        function formatTime(ms) {
+            const hours = Math.floor(ms / (60 * 60 * 1000));
+            const minutes = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
+            return `${hours}soat ${minutes}min`;
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.background = type === 'success' ? '#00b894' : '#e84393';
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Show section
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            document.querySelectorAll('.header, .balance-card, .menu-grid, .stats').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            document.getElementById(sectionName + 'Section').style.display = 'block';
+        }
+
+        // Show main page
+        function showMain() {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            document.querySelectorAll('.header, .balance-card, .menu-grid, .stats').forEach(el => {
+                el.style.display = 'block';
+            });
+        }
+
+        // Claim daily bonus
+        function claimDailyBonus() {
+            const now = Date.now();
+            if (now - userData.lastDailyBonus < 24 * 60 * 60 * 1000) {
+                showNotification('❌ Kunlik bonus allaqachon olingan!', 'error');
+                return;
+            }
+
+            const bonus = 10 * userData.level;
+            userData.balance += bonus;
+            userData.todayEarned += bonus;
+            userData.totalEarned += bonus;
+            userData.lastDailyBonus = now;
+            userData.streak++;
+            
+            updateUI();
+            saveUserData();
+            showNotification(`🎉 Kunlik bonus! +${bonus} ALFA qo'shildi!`);
+        }
+
+        // Claim hourly bonus
+        function claimHourlyBonus() {
+            const now = Date.now();
+            if (now - userData.lastHourlyBonus < 60 * 60 * 1000) {
+                showNotification('❌ Soatlik token hali tayyor emas!', 'error');
+                return;
+            }
+
+            const bonus = 5 * userData.level;
+            userData.balance += bonus;
+            userData.todayEarned += bonus;
+            userData.totalEarned += bonus;
+            userData.lastHourlyBonus = now;
+            
+            updateUI();
+            saveUserData();
+            showNotification(`⏰ Soatlik token! +${bonus} ALFA qo'shildi!`);
+        }
+
+        // Mine token
+        function mineToken() {
+            const now = Date.now();
+            const tokens = userData.tokensPerTap * userData.level;
+            
+            userData.balance += tokens;
+            userData.todayEarned += tokens;
+            userData.totalEarned += tokens;
+            userData.tapCount++;
+            userData.lastTapTime = now;
+            
+            // Update last tap display
+            document.getElementById('lastTap').textContent = new Date().toLocaleTimeString();
+            
+            // Level up every 100 taps
+            if (userData.tapCount % 100 === 0) {
+                userData.miningLevel++;
+                userData.tokensPerTap = Math.floor(userData.miningLevel * 1.5);
+                showNotification(`🎉 Mining darajasi oshdi! Endi: ${userData.tokensPerTap} ALFA/TAP`);
+            }
+            
+            updateUI();
+            saveUserData();
+            
+            // Animation
+            const coin = document.getElementById('miningCoin');
+            coin.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                coin.style.transform = 'scale(1)';
+            }, 100);
+        }
+
+        // Buy lottery ticket
+        function buyLotteryTicket() {
+            if (userData.balance < 100) {
+                showNotification('❌ Yetarli ALFA mavjud emas! Kupon narxi: 100 ALFA', 'error');
+                return;
+            }
+            
+            userData.balance -= 100;
+            
+            // Simulate lottery result
+            const results = [
+                { prize: 0, message: 'Afsus, yutqazdingiz! 🎭' },
+                { prize: 100, message: 'Tabriklaymiz! 100 ALFA yutdingiz! 🎉' },
+                { prize: 500, message: 'Ajoyib! 500 ALFA yutdingiz! 🥳' },
+                { prize: 1000, message: 'Katta yutuq! 1000 ALFA yutdingiz! 🎊' },
+                { prize: 10000, message: 'JACKPOT! 10,000 ALFA yutdingiz! 💎' }
+            ];
+            
+            const result = results[Math.floor(Math.random() * results.length)];
+            
+            if (result.prize > 0) {
+                userData.balance += result.prize;
+                userData.totalEarned += result.prize;
+                showNotification(result.message, 'success');
+            } else {
+                showNotification(result.message, 'error');
+            }
+            
+            updateUI();
+            saveUserData();
+        }
+
+        // Buy boost
+        function buyBoost(boostType) {
+            const prices = {
+                multiplier: 500,
+                speed: 300,
+                autoclicker: 1000
+            };
+            
+            if (userData.balance < prices[boostType]) {
+                showNotification(`❌ Yetarli ALFA mavjud emas! Kerak: ${prices[boostType]} ALFA`, 'error');
+                return;
+            }
+            
+            userData.balance -= prices[boostType];
+            userData.boosts[boostType].active = true;
+            userData.boosts[boostType].endTime = Date.now() + (24 * 60 * 60 * 1000);
+            
+            updateUI();
+            saveUserData();
+            showNotification(`⚡ ${boostType} boost faollashtirildi! 24 soat davom etadi.`);
+        }
+
+        // Start withdrawal
+        function startWithdrawal(type) {
+            const requirements = {
+                'card': 5000,
+                'premium': 15000,
+                'uc': 5000
+            };
+            
+            if (userData.balance < requirements[type]) {
+                showNotification(`❌ Yetarli ALFA mavjud emas! Kerak: ${requirements[type]} ALFA`, 'error');
+                return;
+            }
+            
+            showNotification(`✅ So'rovingiz qabul qilindi! Adminlar tez orada bog'lanadi.`);
+        }
+
+        // Subscribe channels
+        function subscribeChannels() {
+            const reward = 100;
+            userData.balance += reward;
+            userData.totalEarned += reward;
+            
+            updateUI();
+            saveUserData();
+            showNotification(`📢 Kanallarga obuna bo'ldingiz! +${reward} ALFA`);
+        }
+
+        // Show referral section
+        function showReferralSection() {
+            const reward = 50;
+            userData.balance += reward;
+            userData.referralCount++;
+            userData.totalEarned += reward;
+            
+            updateUI();
+            saveUserData();
+            showNotification(`👥 Do'st taklif qildingiz! +${reward} ALFA`);
+        }
+
+        // Timers for updates
+        function startTimers() {
+            setInterval(() => {
+                updateBonusButtons();
+                
+                // Check boost expiration
+                const now = Date.now();
+                Object.keys(userData.boosts).forEach(boost => {
+                    if (userData.boosts[boost].active && now > userData.boosts[boost].endTime) {
+                        userData.boosts[boost].active = false;
+                        showNotification(`⚡ ${boost} boost tugadi!`);
+                    }
+                });
+            }, 1000);
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            init();
+            
+            // Telegram Web App integration
+            if (window.Telegram && Telegram.WebApp) {
+                Telegram.WebApp.ready();
+                Telegram.WebApp.expand();
+            }
+        });
+    </script>
+</body>
+</html>
